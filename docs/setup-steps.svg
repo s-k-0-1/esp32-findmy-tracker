@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Setup in 6 steps</title>
+  <rect width="900" height="330" rx="16" fill="#0b1220"/>
+  <text x="450" y="34" fill="#e2e8f0" font-size="18" font-weight="600" text-anchor="middle">Setup in 6 steps</text>
+  <defs>
+    <g id="check"><circle r="11" fill="#22c55e"/><path d="M-5,0 L-1,4 L6,-4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+  </defs>
+
+  <!-- each card: highlight during its slot, check mark from end of slot until loop end. loop = 14s, slot = 2s -->
+  <!-- card 1 -->
+  <g transform="translate(30,56)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2">
+      <animate attributeName="stroke" values="#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.01;0.14;0.15;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">1</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Install everything</text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">.\setup.ps1</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">Python envs, server, patch, config</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.15;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+  <!-- card 2 -->
+  <g transform="translate(317,56)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2">
+      <animate attributeName="stroke" values="#334155;#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.14;0.15;0.28;0.29;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">2</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Get Apple's CoreADI</text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">.\tools\get-coreadi.ps1</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">downloaded from Apple, via WSL</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.28;0.29;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+  <!-- card 3 -->
+  <g transform="translate(604,56)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2">
+      <animate attributeName="stroke" values="#334155;#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.28;0.29;0.42;0.43;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">3</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Sign in to Apple</text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">.\login-apple.ps1</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">once · use a secondary Apple ID</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.42;0.43;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+  <!-- card 4 -->
+  <g transform="translate(30,190)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2">
+      <animate attributeName="stroke" values="#334155;#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.42;0.43;0.56;0.57;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">4</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Make a tag</text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">Add New Tag.bat</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">plug in ESP32 / S3 / C3 · auto-detect</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.56;0.57;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+  <!-- card 5 -->
+  <g transform="translate(317,190)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2">
+      <animate attributeName="stroke" values="#334155;#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.56;0.57;0.70;0.71;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">5</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Open the map</text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">.\start-tracker.ps1</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">http://localhost:8780</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.70;0.71;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+  <!-- card 6 -->
+  <g transform="translate(604,190)">
+    <rect width="265" height="115" rx="12" fill="#111827" stroke="#334155" stroke-width="2" stroke-dasharray="6 5">
+      <animate attributeName="stroke" values="#334155;#334155;#38bdf8;#38bdf8;#334155;#334155" keyTimes="0;0.70;0.71;0.84;0.85;1" dur="14s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="28" cy="28" r="15" fill="#1e3a8a"/><text x="28" y="33" fill="#bfdbfe" font-size="14" font-weight="700" text-anchor="middle">6</text>
+    <text x="52" y="33" fill="#e2e8f0" font-size="15" font-weight="600">Phone access <tspan fill="#94a3b8" font-size="12" font-weight="400">(optional)</tspan></text>
+    <text x="20" y="66" fill="#fbbf24" font-size="13" font-family="Consolas, monospace">.\enable-phone-access.ps1</text>
+    <text x="20" y="92" fill="#94a3b8" font-size="12">private, via Tailscale</text>
+    <use href="#check" x="240" y="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.84;0.85;1" dur="14s" repeatCount="indefinite"/></use>
+  </g>
+</svg>

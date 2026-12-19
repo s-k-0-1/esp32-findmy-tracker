@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How it works: ESP32 tag → passing iPhone → Apple Find My → your PC → map</title>
+  <rect width="900" height="300" rx="16" fill="#0b1220"/>
+  <text x="450" y="34" fill="#e2e8f0" font-size="18" font-weight="600" text-anchor="middle">How your DIY tag gets on the map</text>
+
+  <!-- connecting lines (animated dashes) -->
+  <g stroke="#334155" stroke-width="3" stroke-dasharray="8 8" fill="none">
+    <path d="M115,140 L232,140"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+    <path d="M290,140 L398,140"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+    <path d="M502,140 L598,140"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+    <path d="M688,140 L790,140"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+  </g>
+
+  <!-- 1 ESP32 tag with Bluetooth waves -->
+  <g>
+    <circle cx="80" cy="140" r="20" fill="none" stroke="#38bdf8" stroke-width="2">
+      <animate attributeName="r" values="20;62" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="80" cy="140" r="20" fill="none" stroke="#38bdf8" stroke-width="2">
+      <animate attributeName="r" values="20;62" dur="2s" begin="1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="2s" begin="1s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="52" y="120" width="56" height="40" rx="6" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+    <rect x="66" y="130" width="28" height="20" rx="2" fill="#0f172a"/>
+    <text x="80" y="144" fill="#a7f3d0" font-size="9" text-anchor="middle" font-family="Consolas, monospace">ESP32</text>
+  </g>
+  <text x="80" y="200" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">1 · Your tag</text>
+  <text x="80" y="220" fill="#94a3b8" font-size="12" text-anchor="middle">broadcasts a public key</text>
+  <text x="80" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">over Bluetooth</text>
+
+  <!-- 2 passing iPhone -->
+  <g>
+    <rect x="243" y="105" width="38" height="70" rx="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="249" y="113" width="26" height="50" rx="3" fill="#0ea5e9" opacity="0.35"/>
+    <circle cx="262" cy="169" r="2.5" fill="#cbd5e1"/>
+  </g>
+  <text x="262" y="200" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">2 · Any iPhone</text>
+  <text x="262" y="220" fill="#94a3b8" font-size="12" text-anchor="middle">nearby encrypts its GPS</text>
+  <text x="262" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">with that key</text>
+
+  <!-- 3 Apple cloud -->
+  <g fill="#334155" stroke="#94a3b8" stroke-width="2">
+    <path d="M412,160 h80 a22,22 0 0 0 0,-44 a30,30 0 0 0 -56,-10 a24,24 0 0 0 -24,54 z"/>
+  </g>
+  <text x="450" y="146" fill="#e2e8f0" font-size="12" font-weight="600" text-anchor="middle">Apple</text>
+  <text x="450" y="200" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">3 · Find My network</text>
+  <text x="450" y="220" fill="#94a3b8" font-size="12" text-anchor="middle">stores the encrypted</text>
+  <text x="450" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">report (~7 days)</text>
+
+  <!-- 4 your PC -->
+  <g>
+    <rect x="608" y="112" width="72" height="46" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="598" y="158" width="92" height="8" rx="3" fill="#cbd5e1"/>
+    <text x="644" y="132" fill="#fbbf24" font-size="10" text-anchor="middle" font-family="Consolas, monospace">server</text>
+    <text x="644" y="148" fill="#34d399" font-size="10" text-anchor="middle" font-family="Consolas, monospace">decrypt</text>
+  </g>
+  <text x="644" y="200" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">4 · Your PC</text>
+  <text x="644" y="220" fill="#94a3b8" font-size="12" text-anchor="middle">fetches + decrypts with</text>
+  <text x="644" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">your private key</text>
+
+  <!-- 5 map on PC / phone -->
+  <g>
+    <rect x="796" y="100" width="64" height="80" rx="8" fill="#e2e8f0"/>
+    <path d="M800,128 L856,120 M800,150 L856,160 M826,104 L832,176" stroke="#94a3b8" stroke-width="3"/>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.77;0.8;0.96;1" dur="8s" repeatCount="indefinite"/>
+      <circle cx="828" cy="138" r="14" fill="#22c55e" opacity="0.25"/>
+      <path d="M828,140 c-8,-10 -8,-22 0,-22 c8,0 8,12 0,22 z" fill="#ef4444"/>
+      <circle cx="828" cy="126" r="3" fill="#fff"/>
+    </g>
+  </g>
+  <text x="828" y="200" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">5 · Map</text>
+  <text x="828" y="220" fill="#94a3b8" font-size="12" text-anchor="middle">on your PC, or your</text>
+  <text x="828" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">phone via Tailscale</text>
+
+  <!-- travelling data -->
+  <circle r="6" fill="#38bdf8" opacity="0">
+    <animateMotion path="M115,140 L232,140" keyPoints="0;0;1;1" keyTimes="0;0.07;0.22;1" calcMode="linear" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.07;0.08;0.21;0.22;1" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="6" fill="#f59e0b" opacity="0">
+    <animateMotion path="M290,140 L398,140" keyPoints="0;0;1;1" keyTimes="0;0.25;0.4;1" calcMode="linear" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.26;0.39;0.4;1" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="6" fill="#f59e0b" opacity="0">
+    <animateMotion path="M502,140 L598,140" keyPoints="0;0;1;1" keyTimes="0;0.43;0.58;1" calcMode="linear" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.43;0.44;0.57;0.58;1" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="6" fill="#22c55e" opacity="0">
+    <animateMotion path="M688,140 L790,140" keyPoints="0;0;1;1" keyTimes="0;0.61;0.76;1" calcMode="linear" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.61;0.62;0.75;0.76;1" dur="8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- legend -->
+  <g font-size="12" fill="#94a3b8">
+    <circle cx="250" cy="272" r="5" fill="#38bdf8"/><text x="260" y="276">public key</text>
+    <circle cx="370" cy="272" r="5" fill="#f59e0b"/><text x="380" y="276">encrypted location</text>
+    <circle cx="530" cy="272" r="5" fill="#22c55e"/><text x="540" y="276">decrypted on your PC only</text>
+  </g>
+</svg>

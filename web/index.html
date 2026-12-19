@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Tags</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e7e9ee; --muted:#8b93a7; --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .app { display:grid; grid-template-rows:auto 1fr; height:100%; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  h1 { font-size:16px; margin:0 8px 0 0; font-weight:600; }
+  select,button { background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; }
+  button { background:var(--accent); border-color:var(--accent); cursor:pointer; font-weight:600; }
+  button:disabled { opacity:.6; cursor:wait; }
+  label.auto { color:var(--muted); display:flex; gap:6px; align-items:center; }
+  #status { margin-left:auto; color:var(--muted); }
+  #status.err { color:#f87171; }
+  #status.warn { color:var(--warn); }
+  .btn2 { color:var(--text); text-decoration:none; border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  .btn2:hover { background:#1e2330; }
+  main { display:grid; grid-template-columns:320px 1fr; min-height:0; }
+  aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:14px; }
+  #map { height:100%; min-height:300px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:14px; }
+  .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:20px; font-weight:600; margin:4px 0; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .fresh { background:var(--ok); } .stale { background:var(--warn); }
+  ol { list-style:none; margin:0; padding:0; }
+  li { padding:8px 6px; border-bottom:1px solid var(--line); cursor:pointer; border-radius:6px; }
+  li:hover { background:#1e2330; }
+  li small { color:var(--muted); display:block; }
+  a { color:var(--accent); }
+  .empty { color:var(--muted); padding:8px 0; }
+  @media (max-width:760px) { main { grid-template-columns:1fr; grid-template-rows:1fr auto; } aside { order:2; max-height:40vh; border-right:0; border-top:1px solid var(--line);} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📍 My Tags</h1>
+    <select id="tag" aria-label="Tag"></select>
+    <select id="days" aria-label="History">
+      <option value="1">Last 24 hours</option>
+      <option value="3">Last 3 days</option>
+      <option value="7">Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="365">Last year</option>
+      <option value="all">All history</option>
+    </select>
+    <button id="refresh">Refresh</button>
+    <a id="export" class="btn2" href="#" download>Export CSV</a>
+    <label class="auto"><input type="checkbox" id="auto"> Auto every 5 min</label>
+    <span id="status">Loading…</span>
+  </header>
+  <main>
+    <aside>
+      <div class="card">
+        <div class="label">Last seen</div>
+        <div class="big" id="lastAgo">—</div>
+        <div id="lastWhen" class="label"></div>
+        <div id="lastCoords" style="margin-top:8px"></div>
+      </div>
+      <div class="label" style="margin-bottom:6px">History (<span id="count">0</span>)</div>
+      <ol id="history"></ol>
+    </aside>
+    <div id="map"></div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const API = location.origin;  // never includes user:password@, which fetch() would reject
+const map = L.map('map').setView([20, 78], 4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let autoTimer = null, fittedFor = null;
+
+function ago(ts) {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 90) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return (s / 3600).toFixed(1).replace('.0', '') + ' h ago';
+  return Math.round(s / 86400) + ' days ago';
+}
+const fmt = ts => new Date(ts * 1000).toLocaleString();
+
+function setStatus(text, cls) { $('status').textContent = text; $('status').className = cls || ''; }
+
+async function loadTags() {
+  const tags = await (await fetch(API + '/api/tags')).json();
+  $('tag').innerHTML = tags.map(t => `<option>${t}</option>`).join('');
+  $('tag').value = params.get('tag') && tags.includes(params.get('tag')) ? params.get('tag') : (tags.includes('s3pro') ? 's3pro' : tags[0]);
+  $('days').value = params.get('days') || '1';
+}
+
+async function refresh() {
+  const tag = $('tag').value, days = $('days').value;
+  history.replaceState(null, '', `?tag=${encodeURIComponent(tag)}&days=${days}`);
+  $('export').href = `/api/export.csv?tag=${encodeURIComponent(tag)}&days=${days}`;
+  $('refresh').disabled = true;
+  setStatus('Fetching from Find My…');
+  try {
+    const res = await fetch(API + `/api/locations?tag=${encodeURIComponent(tag)}&days=${days}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    draw(data.points, tag + days);
+    if (data.warning) setStatus(data.warning, 'warn');
+    else setStatus('Updated ' + new Date().toLocaleTimeString() + (data.new ? ` · ${data.new} new` : ''));
+  } catch (e) {
+    setStatus(e.message, 'err');
+  } finally {
+    $('refresh').disabled = false;
+  }
+}
+
+function draw(points, key) {
+  layer.clearLayers();
+  $('count').textContent = points.length;
+  $('history').innerHTML = '';
+  if (!points.length) {
+    $('lastAgo').textContent = 'No reports';
+    $('lastWhen').textContent = 'Try a longer history, or wait for iPhones to pass near the tag.';
+    $('lastCoords').innerHTML = '';
+    return;
+  }
+  const latest = points[0];
+  const fresh = Date.now() / 1000 - latest.time < 3600;
+  $('lastAgo').innerHTML = `<span class="dot ${fresh ? 'fresh' : 'stale'}"></span>${ago(latest.time)}`;
+  $('lastWhen').textContent = fmt(latest.time) + ` · ±${latest.accuracy} m`;
+  $('lastCoords').innerHTML = `${latest.lat.toFixed(6)}, ${latest.lon.toFixed(6)} · ` +
+    `<a href="https://maps.google.com/?q=${latest.lat},${latest.lon}" target="_blank" rel="noopener">Google Maps</a>`;
+
+  // older points: small dots + a faint path
+  const path = points.map(p => [p.lat, p.lon]).reverse();
+  if (path.length > 1) L.polyline(path, { color: '#3b82f6', weight: 2, opacity: .5 }).addTo(layer);
+  points.slice(1).forEach(p => L.circleMarker([p.lat, p.lon], {
+    radius: 5, color: '#93c5fd', weight: 1, fillOpacity: .6
+  }).bindPopup(`${fmt(p.time)}<br>±${p.accuracy} m`).addTo(layer));
+  // latest: accuracy circle + marker
+  L.circle([latest.lat, latest.lon], { radius: latest.accuracy, color: '#22c55e', weight: 1, fillOpacity: .12 }).addTo(layer);
+  L.marker([latest.lat, latest.lon]).bindPopup(`<b>Latest</b><br>${fmt(latest.time)}<br>±${latest.accuracy} m`).addTo(layer);
+
+  if (fittedFor !== key) {   // fit the view once per tag/range; keep the user's zoom on later refreshes
+    map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])).pad(0.3), { maxZoom: 17 });
+    fittedFor = key;
+  }
+
+  points.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `${i === 0 ? '<b>Latest</b> · ' : ''}${ago(p.time)}<small>${fmt(p.time)} · ±${p.accuracy} m</small>`;
+    li.onclick = () => map.setView([p.lat, p.lon], 18);
+    $('history').appendChild(li);
+  });
+}
+
+$('refresh').onclick = refresh;
+$('tag').onchange = $('days').onchange = refresh;
+$('auto').onchange = () => {
+  clearInterval(autoTimer);
+  if ($('auto').checked) autoTimer = setInterval(refresh, 5 * 60 * 1000);
+};
+loadTags().then(refresh).catch(e => setStatus(e.message, 'err'));
+</script>
+</body>
+</html>

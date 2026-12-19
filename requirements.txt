@@ -1,0 +1,7 @@
+# Tracker tools (map page, history, key/flash tools). Installed into .venv by setup.ps1.
+# Use Python 3.12 (PlatformIO's ESP-IDF build does not support 3.15 yet).
+cryptography==51.0.1   # decrypt location reports
+esptool==5.7.0         # flash ESP32 boards
+pyserial==3.5          # serial-log.py
+bleak==3.1.0           # ble-scan.py (Bluetooth scan)
+platformio==6.2.0      # only needed to rebuild firmware (prebuilt firmware is in firmware/)

@@ -1,0 +1,35 @@
+diff --git a/endpoint/mh_endpoint.py b/endpoint/mh_endpoint.py
+index 7b48922..2a872b9 100755
+--- a/endpoint/mh_endpoint.py
++++ b/endpoint/mh_endpoint.py
+@@ -177,7 +177,7 @@ class ServerHandler(BaseHTTPRequestHandler):
+         else:
+             days = 7
+         logger.debug('Querying for ' + str(days) + ' days')
+-        unixEpoch = int(datetime.now().strftime('%s'))
++        unixEpoch = int(time.time())  # was strftime('%s'): Linux-only, fails on Windows
+         startdate = unixEpoch - (60 * 60 * 24 * days)
+ 
+         datetime.fromtimestamp(startdate)
+@@ -233,7 +233,7 @@ class ServerHandler(BaseHTTPRequestHandler):
+ 
+     def getCurrentTimes(self):
+         clientTime = datetime.now(timezone.utc).replace(microsecond=0).isoformat() + 'Z'
+-        clientTimestamp = int(datetime.now().strftime('%s'))
++        clientTimestamp = int(time.time())  # was strftime('%s'): Linux-only
+         return clientTime, time.tzname[1], clientTimestamp
+ 
+ 
+diff --git a/firmware/ESP32/platformio.ini b/firmware/ESP32/platformio.ini
+index 71cf422..ff848fa 100644
+--- a/firmware/ESP32/platformio.ini
++++ b/firmware/ESP32/platformio.ini
+@@ -21,3 +21,8 @@ board = esp32dev
+ board = esp32-s3-devkitc-1
+ board_upload.flash_size = 4MB
+ 
++; Local addition (not upstream): ESP32-C3 boards such as C3 Mini / C3 SuperMini
++[env:esp32-c3-devkitm-1]
++board = esp32-c3-devkitm-1
++board_upload.flash_size = 4MB
++

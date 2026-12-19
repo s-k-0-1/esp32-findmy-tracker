@@ -1,0 +1,36 @@
+# ===== PRIVATE: never upload =====
+# private keys - anyone with these can track your tags
+keys/
+*.keys
+*_keyfile
+*_devices.json
+*.pem
+# your real locations
+history.db
+history.db-*
+*.db
+# passwords / Apple login
+web-login.ini
+config.ini
+auth_adi.json
+macos-adi*
+# Apple's file - each user extracts it with tools/get-coreadi.ps1
+CoreADI*
+# personal notes (contain your own addresses/URLs)
+HOW-TO-USE.md
+
+# ===== logs =====
+logs/
+*.log
+
+# ===== generated / machine-specific =====
+.venv/
+server-venv/
+# cloned + patched by setup.ps1
+macless-haystack/
+macless-haystack
+__pycache__/
+*.pyc
+# recreated by install-shortcuts.ps1
+*.lnk
+.pio/

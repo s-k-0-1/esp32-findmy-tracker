@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Map page demo (sample data)</title>
+  <defs><clipPath id="map"><rect x="250" y="52" width="650" height="368"/></clipPath></defs>
+  <rect width="900" height="420" rx="14" fill="#0f1115"/>
+  <!-- header -->
+  <rect width="900" height="52" rx="14" fill="#171a21"/><rect y="38" width="900" height="14" fill="#171a21"/>
+  <text x="20" y="32" fill="#e7e9ee" font-size="16" font-weight="600">📍 My Tags</text>
+  <rect x="130" y="14" width="70" height="26" rx="7" fill="#0f1115" stroke="#262b36"/><text x="145" y="32" fill="#e7e9ee" font-size="13">bag ▾</text>
+  <rect x="208" y="14" width="110" height="26" rx="7" fill="#0f1115" stroke="#262b36"/><text x="220" y="32" fill="#e7e9ee" font-size="13">Last 24 hours ▾</text>
+  <rect x="326" y="14" width="70" height="26" rx="7" fill="#3b82f6"/><text x="361" y="32" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">Refresh</text>
+  <rect x="404" y="14" width="88" height="26" rx="7" fill="none" stroke="#262b36"/><text x="448" y="32" fill="#e7e9ee" font-size="13" text-anchor="middle">Export CSV</text>
+  <text x="880" y="32" fill="#8b93a7" font-size="12" text-anchor="end">Updated · 2 new
+    <animate attributeName="fill" values="#8b93a7;#8b93a7;#22c55e;#8b93a7" keyTimes="0;0.7;0.72;1" dur="10s" repeatCount="indefinite"/></text>
+
+  <!-- side panel -->
+  <rect x="0" y="52" width="250" height="368" fill="#171a21"/>
+  <rect x="12" y="64" width="226" height="92" rx="10" fill="none" stroke="#262b36"/>
+  <text x="24" y="86" fill="#8b93a7" font-size="11">LAST SEEN</text>
+  <circle cx="30" cy="108" r="4" fill="#22c55e"/><text x="40" y="114" fill="#e7e9ee" font-size="20" font-weight="600">2 min ago</text>
+  <text x="24" y="138" fill="#8b93a7" font-size="11">±45 m · Google Maps ↗</text>
+  <text x="14" y="180" fill="#8b93a7" font-size="11">HISTORY (5)</text>
+  <g font-size="12" fill="#e7e9ee">
+    <text x="16" y="204"><tspan font-weight="700">Latest</tspan> · 2 min ago</text>
+    <text x="16" y="232">18 min ago</text><text x="16" y="260">41 min ago</text><text x="16" y="288">1.2 h ago</text><text x="16" y="316">2 h ago</text>
+  </g>
+  <g stroke="#262b36"><path d="M12,214 H238 M12,242 H238 M12,270 H238 M12,298 H238 M12,326 H238"/></g>
+
+  <!-- map (abstract streets, sample data only) -->
+  <g clip-path="url(#map)">
+    <rect x="250" y="52" width="650" height="368" fill="#eef0e6"/>
+    <g stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round">
+      <path d="M250,140 C420,120 560,190 900,160"/><path d="M380,52 C400,180 360,300 420,420"/>
+      <path d="M250,330 C450,300 650,360 900,320"/><path d="M640,52 C620,160 700,260 660,420"/>
+    </g>
+    <g fill="#d9d4c7"><rect x="450" y="200" width="70" height="50" rx="4"/><rect x="720" y="190" width="90" height="60" rx="4"/><rect x="290" y="200" width="60" height="70" rx="4"/><rect x="520" y="70" width="80" height="45" rx="4"/></g>
+    <rect x="470" y="360" width="120" height="50" rx="6" fill="#c8e6c9"/>
+    <!-- history path + dots appear in order -->
+    <path d="M330,380 L430,300 L540,280 L620,230 L700,170" stroke="#3b82f6" stroke-width="3" fill="none" opacity="0.5" stroke-dasharray="420" stroke-dashoffset="420">
+      <animate attributeName="stroke-dashoffset" values="420;420;0;0" keyTimes="0;0.05;0.6;1" dur="10s" repeatCount="indefinite"/>
+    </path>
+    <g fill="#93c5fd" stroke="#3b82f6">
+      <circle cx="330" cy="380" r="6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.06;0.08;0.95;1" dur="10s" repeatCount="indefinite"/></circle>
+      <circle cx="430" cy="300" r="6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2;0.22;0.95;1" dur="10s" repeatCount="indefinite"/></circle>
+      <circle cx="540" cy="280" r="6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.33;0.35;0.95;1" dur="10s" repeatCount="indefinite"/></circle>
+      <circle cx="620" cy="230" r="6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.48;0.95;1" dur="10s" repeatCount="indefinite"/></circle>
+    </g>
+    <!-- latest: accuracy circle pulse + pin drop -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.62;0.95;1" dur="10s" repeatCount="indefinite"/>
+      <circle cx="700" cy="170" r="40" fill="#22c55e" fill-opacity="0.15" stroke="#22c55e">
+        <animate attributeName="r" values="40;48;40" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0,-40;0,-40;0,0;0,0" keyTimes="0;0.6;0.66;1" dur="10s" repeatCount="indefinite"/>
+        <path d="M700,170 c-12,-15 -12,-34 0,-34 c12,0 12,19 0,34 z" fill="#3b82f6"/>
+        <circle cx="700" cy="149" r="5" fill="#fff"/>
+      </g>
+    </g>
+    <text x="890" y="412" fill="#6b7280" font-size="10" text-anchor="end">sample data · map © OpenStreetMap contributors</text>
+  </g>
+</svg>
