@@ -1,15 +1,15 @@
-﻿# ESP32 Find My Tracker â€” a DIY AirTag on Windows
+# ESP32 Find My Tracker — a DIY AirTag on Windows
 
 Turn a cheap **ESP32 board** into a tag that shows up through Apple's **Find My** network,
 and see where it is on **your own map page**. Runs on **Windows only**. You don't need a Mac or Docker.
 
 <p align="center"><img src="docs/how-it-works.svg" alt="How it works" width="100%"></p>
 
-- ðŸ›°ï¸ **Works almost anywhere**: any passing iPhone reports your tag's location, encrypted.
-- ðŸ”’ **Private**: only your PC holds the key that can read the locations.
-- ðŸ—ºï¸ **Your own map page** with history, CSV export and auto-refresh. Phone access is optional and private, through Tailscale.
-- ðŸ”Œ **Double-click setup**: *Add New Tag* detects ESP32, ESP32-S3 or ESP32-C3 by itself.
-- ðŸ’¾ **Location history** is kept forever in a local SQLite file. Apple only keeps 7 days.
+- 🛰️ **Works almost anywhere**: any passing iPhone reports your tag's location, encrypted.
+- 🔒 **Private**: only your PC holds the key that can read the locations.
+- 🗺️ **Your own map page** with history, CSV export and auto-refresh. Phone access is optional and private, through Tailscale.
+- 🔌 **Double-click setup**: *Add New Tag* detects ESP32, ESP32-S3 or ESP32-C3 by itself.
+- 💾 **Location history** is kept forever in a local SQLite file. Apple only keeps 7 days.
 
 > Built on [macless-haystack](https://github.com/dchristl/macless-haystack) and
 > [OpenHaystack](https://github.com/seemoo-lab/openhaystack). This repo adds a Windows-native
@@ -42,10 +42,10 @@ and see where it is on **your own map page**. Runs on **Windows only**. You don'
 
 | Board | Status |
 |---|---|
-| ESP32 (original: DevKit, WROOM, WROVER, NodeMCU-32S) | âœ… supported |
-| ESP32-S3 (DevKitC, S3 Pro, S3 Mini, S3 Zero) | âœ… tested |
-| ESP32-C3 (C3 Mini, C3 SuperMini, DevKitM) | ðŸ§ª builds; not yet tested on real hardware |
-| ESP32-S2, ESP32-C6/H2, ESP8266 ("NodeMCU" v2/v3) | âŒ no BLE or not built |
+| ESP32 (original: DevKit, WROOM, WROVER, NodeMCU-32S) | ✅ supported |
+| ESP32-S3 (DevKitC, S3 Pro, S3 Mini, S3 Zero) | ✅ tested |
+| ESP32-C3 (C3 Mini, C3 SuperMini, DevKitM) | 🧪 builds; not yet tested on real hardware |
+| ESP32-S2, ESP32-C6/H2, ESP8266 ("NodeMCU" v2/v3) | ❌ no BLE or not built |
 
 Quick install of the tools (PowerShell):
 ```powershell
@@ -114,9 +114,9 @@ Extras:
 
 The wizard **detects the chip** (ESP32 / S3 / C3), creates a new key pair in `keys\`, then erases
 and flashes the firmware plus the key. The tag appears in the map's list right away. Its first
-location usually comes within **30â€“60 minutes**, once an iPhone has passed by.
+location usually comes within **30–60 minutes**, once an iPhone has passed by.
 
-> âš ï¸ **Back up the `keys\` folder** (e.g. to a USB stick). If you lose `<name>.keys`, the tag's
+> ⚠️ **Back up the `keys\` folder** (e.g. to a USB stick). If you lose `<name>.keys`, the tag's
 > locations can never be read again. Never share or upload this folder.
 
 Without the wizard:
@@ -184,9 +184,9 @@ only long-term record.
 The firmware advertises for about 0.1 s and then deep-sleeps for 60 s, so the average current is very low.
 
 ```
-LiPo 3.7 V â”€â”€â–º TP4056 (B+/B-)        TP4056 OUT+ â”€â”€â–º board 3V3 (through a low-dropout regulator)
+LiPo 3.7 V ──► TP4056 (B+/B-)        TP4056 OUT+ ──► board 3V3 (through a low-dropout regulator)
                                                     or 5V/VIN pin (simplest; slightly less efficient)
-              TP4056 OUT- â”€â”€â–º GND
+              TP4056 OUT- ──► GND
 ```
 
 - Boards with a power LED or a USB-serial chip use more power in sleep. Bare modules or C3/S3
@@ -201,7 +201,7 @@ LiPo 3.7 V â”€â”€â–º TP4056 (B+/B-)        TP4056 OUT+ â”€â�
 |---|---|
 | `Could not talk to a board on COMx` | Use a **data** USB cable. Hold BOOT while plugging in. Install the CH340/CP210x driver. |
 | No COM port appears | Driver missing (CH340/CP210x), or a native-USB board running tag firmware (hold BOOT). |
-| Map says *no reports yet* | Wait 30â€“60 min near iPhones. Check that the tag broadcasts with `ble-scan.py`. |
+| Map says *no reports yet* | Wait 30–60 min near iPhones. Check that the tag broadcasts with `ble-scan.py`. |
 | `Account limit reached` at Apple sign-in | Sign in to that Apple ID once on an iPhone, a Mac or icloud.com, then `.\login-apple.ps1 -Reset`. |
 | `HTTP 503` at Apple sign-in | Apple is rate-limiting. Wait a few hours and try **once**. |
 | Server down / page shows a warning | `Stop Tracker` then `Start Tracker`. Look in `logs\server.err.log`. |
@@ -221,22 +221,22 @@ LiPo 3.7 V â”€â”€â–º TP4056 (B+/B-)        TP4056 OUT+ â”€â�
 
 ```
 .
-â”œâ”€â”€ Add New Tag.bat / Start Tracker.bat / Stop Tracker.bat / Setup.bat   double-click tools
-â”œâ”€â”€ setup.ps1                 one-time install (clones + patches macless-haystack)
-â”œâ”€â”€ login-apple.ps1           Apple ID sign-in / -Reset to switch
-â”œâ”€â”€ add-tag.ps1               wizard behind "Add New Tag"
-â”œâ”€â”€ new-tag.ps1               create a key safely (keys\)
-â”œâ”€â”€ flash-tag.ps1             detect ESP32/S3/C3 + flash firmware and key
-â”œâ”€â”€ start-tracker.ps1 / stop-tracker.ps1
-â”œâ”€â”€ enable-phone-access.ps1   Tailscale serve on/off
-â”œâ”€â”€ install-shortcuts.ps1 / install-autostart.ps1
-â”œâ”€â”€ tracker_web.py  web/index.html          map page (127.0.0.1:8780, login)
-â”œâ”€â”€ findmy_client.py  history.py  collect.py  check-location.py
-â”œâ”€â”€ ble-scan.py  serial-log.py              hardware checks
-â”œâ”€â”€ firmware/{esp32,esp32s3,esp32c3}/       prebuilt firmware (no keys inside)
-â”œâ”€â”€ patches/macless-haystack-windows.patch  Windows fix + ESP32-C3 build target
-â”œâ”€â”€ tools/get-coreadi.ps1 (+ helpers)       fetch Apple's CoreADI
-â””â”€â”€ requirements.txt
+├── Add New Tag.bat / Start Tracker.bat / Stop Tracker.bat / Setup.bat   double-click tools
+├── setup.ps1                 one-time install (clones + patches macless-haystack)
+├── login-apple.ps1           Apple ID sign-in / -Reset to switch
+├── add-tag.ps1               wizard behind "Add New Tag"
+├── new-tag.ps1               create a key safely (keys\)
+├── flash-tag.ps1             detect ESP32/S3/C3 + flash firmware and key
+├── start-tracker.ps1 / stop-tracker.ps1
+├── enable-phone-access.ps1   Tailscale serve on/off
+├── install-shortcuts.ps1 / install-autostart.ps1
+├── tracker_web.py  web/index.html          map page (127.0.0.1:8780, login)
+├── findmy_client.py  history.py  collect.py  check-location.py
+├── ble-scan.py  serial-log.py              hardware checks
+├── firmware/{esp32,esp32s3,esp32c3}/       prebuilt firmware (no keys inside)
+├── patches/macless-haystack-windows.patch  Windows fix + ESP32-C3 build target
+├── tools/get-coreadi.ps1 (+ helpers)       fetch Apple's CoreADI
+└── requirements.txt
 ```
 
 **Not in the repo** (blocked by `.gitignore`): `keys\`, `history.db`, `web-login.ini`, `logs\`,
