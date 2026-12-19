@@ -253,7 +253,39 @@ LiPo 3.7 V ──► TP4056 (B+/B-)        TP4056 OUT+ ──► board 3V3 (thro
 - Don't sell devices built from this. It isn't certified hardware, and running a service that holds other people's
   Apple logins brings serious legal and security problems.
 
+## Credits
+
+This project builds on and adapts the following projects. Thanks to their authors and contributors.
+
+- [macless-haystack](https://github.com/dchristl/macless-haystack) by dchristl
+  - Find My server (endpoint), ESP32 firmware and key generation. This repo runs them natively on Windows, adds a small patch and adds an ESP32-C3 build target.
+- [OpenHaystack](https://github.com/seemoo-lab/openhaystack) by SEEMOO Lab, TU Darmstadt
+  - The original research and firmware for custom Find My tags.
+- [Biemster's FindMy](https://github.com/biemster/FindMy)
+  - Find My cryptography and report handling.
+- [Positive Security's Find You](https://github.com/positive-security/find-you)
+  - ESP32 firmware work, used inside macless-haystack's firmware.
+- [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+  - Map display and map tiles.
+- [Tailscale](https://tailscale.com)
+  - Optional private phone access.
+
+## Contributing
+
+Pull requests are welcome. For bigger changes, please open an issue first to discuss what you'd like to change.
+Tested boards are especially helpful, for example a report that an ESP32-C3 works.
+
 ## License
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 [AGPL-3.0](LICENSE), the same as [macless-haystack](https://github.com/dchristl/macless-haystack), which this
 project builds on and patches.
+
+## Disclaimer
+
+This repository is for **personal, educational and research purposes only**. You are responsible for how you use this code.
+
+The authors take **no responsibility or liability** for how you choose to use any of the code, firmware or tools
+in this repository. By using any of these files, you agree that you use them **at your own risk**.
+This project is not affiliated with, authorized or endorsed by Apple Inc.
