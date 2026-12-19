@@ -239,9 +239,6 @@ LiPo 3.7 V ──► TP4056 (B+/B-)        TP4056 OUT+ ──► board 3V3 (thro
 └── requirements.txt
 ```
 
-**Not in the repo** (blocked by `.gitignore`): `keys\`, `history.db`, `web-login.ini`, `logs\`,
-`C:\mh_data\` (Apple login, server password, CoreADI), `.venv\`, `server-venv\`, `macless-haystack\`.
-
 ---
 
 ## 9. Legal and safety
