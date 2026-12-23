@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FindMy Tracker</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2b313d; --text:#e7e9ee; --muted:#98a0b3; --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; --err:#f87171; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+  h1 { font-size:20px; margin:0 0 6px; font-weight:600; }
+  p { margin:0 0 16px; color:var(--muted); }
+  a { color:#7db0ff; }
+  select,input,button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 11px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { cursor:pointer; }
+  button:hover { background:#1e2330; }
+  button.main { background:#2563eb; border-color:#2563eb; font-weight:600; }
+  button.main:hover { background:#1d4ed8; }
+  button:disabled { opacity:.55; cursor:default; }
+  .message { min-height:20px; color:var(--muted); margin-top:12px; }
+  .message.err { color:var(--err); } .message.ok { color:var(--ok); } .message.warn { color:var(--warn); }
+  /* sign-in and setup */
+  .screen { height:100%; display:grid; place-items:center; padding:24px; }
+  .box { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:26px; }
+  label.field { display:block; margin-bottom:12px; color:var(--muted); }
+  label.field input, label.field select { display:block; width:100%; margin-top:4px; }
+  label.check { display:flex; gap:8px; align-items:center; margin-bottom:16px; color:var(--muted); }
+  .box button.main { width:100%; padding:9px; }
+  #code { font-size:22px; letter-spacing:.3em; text-align:center; }
+  progress { width:100%; height:8px; margin-top:14px; accent-color:var(--accent); }
+  /* map */
+  .app { display:grid; grid-template-rows:auto 1fr; height:100%; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  #status { margin:0 0 0 auto; min-height:0; }
+  main { display:grid; grid-template-columns:290px 1fr; min-height:0; }
+  aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:14px; }
+  #map { height:100%; background:#1b1f28; }
+  .last { border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:12px; }
+  .big { font-size:22px; font-weight:600; }
+  .muted { color:var(--muted); }
+  ol { list-style:none; margin:6px 0 0; padding:0; }
+  li button { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:8px 4px; }
+  li small { color:var(--muted); display:block; }
+  .menu { position:relative; }
+  .menu > div { position:absolute; right:0; top:calc(100% + 6px); z-index:1000; width:230px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px; }
+  .menu > div button { display:block; width:100%; text-align:left; border:0; background:none; }
+  .menu > div button:hover { background:#252b38; }
+  #account { padding:7px 11px; color:var(--muted); border-bottom:1px solid var(--line); margin-bottom:4px; overflow-wrap:anywhere; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:24px; width:430px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .row { display:flex; gap:8px; justify-content:flex-end; margin-top:18px; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="setupScreen" hidden>
+  <div class="box">
+    <h1>One-time setup</h1>
+    <p>The app needs one file from Apple. It is downloaded from Apple's own server (about 280 MB) and
+       only a small part of it is kept.</p>
+    <button class="main" id="setupStart">Download</button>
+    <progress id="setupBar" max="100" value="0" hidden></progress>
+    <div class="message" id="setupMessage" role="status"></div>
+  </div>
+</div>
+
+<div class="screen" id="signInScreen" hidden>
+  <form class="box" id="signInForm">
+    <h1>Sign in with an Apple ID</h1>
+    <p>A second Apple ID is safer than your main one. Your password goes only to Apple and is not saved.</p>
+    <label class="field">Apple ID<input id="email" type="text" autocomplete="off" spellcheck="false" required></label>
+    <label class="field">Password<input id="password" type="password" autocomplete="off" required></label>
+    <label class="check"><input id="sms" type="checkbox"> Send the code by SMS</label>
+    <button class="main" id="signInButton">Sign in</button>
+    <div class="message" id="signInMessage" role="status"></div>
+  </form>
+  <form class="box" id="codeForm" hidden>
+    <h1>Enter the code</h1>
+    <p id="codeHelp"></p>
+    <label class="field">6-digit code<input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required></label>
+    <button class="main">Continue</button>
+  </form>
+</div>
+
+<div class="app" id="mapScreen" hidden>
+  <header>
+    <select id="tag" aria-label="Tag"></select>
+    <select id="days" aria-label="History range">
+      <option value="1">Last 24 hours</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="365">Last year</option>
+      <option value="all">All history</option>
+    </select>
+    <button class="main" id="refresh">Refresh</button>
+    <button id="addTag">Add tag</button>
+    <span class="message" id="status" role="status"></span>
+    <div class="menu">
+      <button id="menuButton" aria-expanded="false">Menu</button>
+      <div id="menuItems" hidden>
+        <div id="account"></div>
+        <button id="export">Export history (CSV)</button>
+        <button id="importOld">Import tags from a folder</button>
+        <button id="openFolder">Open data folder</button>
+        <button id="signOut">Log out</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="last"><div class="muted">Last seen</div><div class="big" id="lastAgo"></div><div id="lastInfo" class="muted"></div></div>
+      <div class="muted"><span id="count">0</span> saved locations</div>
+      <ol id="history"></ol>
+    </aside>
+    <div id="map"></div>
+  </main>
+</div>
+
+<dialog id="tagDialog">
+  <form id="tagForm">
+    <h1>Add a tag</h1>
+    <p>Plug in an ESP32, ESP32-S3 or ESP32-C3 board. Everything on the board is erased.</p>
+    <label class="field">Board<select id="port" required></select></label>
+    <label class="field">Name<input id="tagName" maxlength="32" pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _" placeholder="bag" autocomplete="off" required></label>
+    <progress id="flashBar" max="100" value="0" hidden></progress>
+    <div class="message" id="flashMessage" role="status"></div>
+    <div class="row"><button type="button" id="tagClose">Close</button><button class="main" id="flashButton">Write to board</button></div>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let api, map, layer, tags = [], fitted = null, busy = false;
+
+function say(id, text, cls) { $(id).textContent = text || ''; $(id).className = 'message ' + (cls || ''); }
+function show(screen) { for (const s of ['setupScreen', 'signInScreen', 'mapScreen']) $(s).hidden = s !== screen; }
+
+async function start() {
+  const s = await api.status();
+  tags = s.tags;
+  $('account').textContent = s.account ? 'Signed in as ' + s.account : 'Signed in';
+  if (!s.ready) return show('setupScreen');
+  if (!s.signed_in) { show('signInScreen'); showCode(false); $('email').focus(); return; }
+  show('mapScreen');
+  fillTags();
+  if (!map && window.L) {
+    map = L.map('map').setView([20, 0], 2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  await draw();
+  await refresh();
+}
+
+// ---- first start ----
+$('setupStart').onclick = async () => {
+  $('setupStart').disabled = true; $('setupBar').hidden = false;
+  await api.start_setup();
+  for (;;) {
+    const s = await api.setup_status();
+    $('setupBar').value = s.percent;
+    say('setupMessage', s.message, s.state === 'failed' ? 'err' : '');
+    if (s.state !== 'working') { $('setupStart').disabled = false; if (s.state === 'done') start(); return; }
+    await wait(400);
+  }
+};
+
+// ---- sign in / log out ----
+function showCode(on) { $('codeForm').hidden = !on; $('signInForm').hidden = on; if (on) { $('code').value = ''; $('code').focus(); } }
+
+$('signInForm').onsubmit = async e => {
+  e.preventDefault();
+  $('signInButton').disabled = true;
+  const password = $('password').value;
+  $('password').value = '';
+  await api.sign_in($('email').value, password, $('sms').checked);
+  let asked = false;
+  for (;;) {
+    const s = await api.sign_in_status();
+    if (s.state === 'need_code' && !asked) { asked = true; $('codeHelp').textContent = s.message; showCode(true); }
+    if (s.state === 'working') { say('signInMessage', s.message); if (asked) showCode(false); }
+    if (s.state === 'failed') { showCode(false); say('signInMessage', s.message, 'err'); break; }
+    if (s.state === 'done') { say('signInMessage', ''); start(); break; }
+    await wait(300);
+  }
+  $('signInButton').disabled = false;
+};
+$('codeForm').onsubmit = e => { e.preventDefault(); api.submit_code($('code').value); };
+$('signOut').onclick = async () => { closeMenu(); await api.sign_out(); say('signInMessage', 'Logged out. Your tags and history are still saved.'); start(); };
+
+// ---- menu ----
+function closeMenu() { $('menuItems').hidden = true; $('menuButton').setAttribute('aria-expanded', 'false'); }
+$('menuButton').onclick = e => { e.stopPropagation(); $('menuItems').hidden = !$('menuItems').hidden; $('menuButton').setAttribute('aria-expanded', String(!$('menuItems').hidden)); };
+document.addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+$('openFolder').onclick = () => api.open_folder();
+$('export').onclick = async () => { if (!$('tag').value) return; const p = await api.export_csv($('tag').value, $('days').value); if (p) say('status', 'Saved ' + p, 'ok'); };
+$('importOld').onclick = async () => {
+  const r = await api.import_old();
+  if (!r) return;
+  if (r.error) return say('status', r.error, 'err');
+  tags = (await api.status()).tags; fillTags(); await draw();
+  say('status', `Imported ${r.added.length} tag(s) and ${r.points} location(s)` + (r.skipped.length ? `; already here: ${r.skipped.join(', ')}` : ''), 'ok');
+};
+
+// ---- add a tag ----
+async function fillPorts() {
+  const list = await api.ports(), old = $('port').value;
+  $('port').replaceChildren(...list.map(p => new Option(p.name, p.port)));
+  if (!list.length) $('port').add(new Option('No board found - plug one in', ''));
+  if (list.some(p => p.port === old)) $('port').value = old;
+}
+$('addTag').onclick = async () => {
+  say('flashMessage', ''); $('flashBar').hidden = true; $('tagDialog').showModal();
+  while ($('tagDialog').open) { if (!$('flashButton').disabled) await fillPorts(); await wait(1500); }
+};
+$('tagClose').onclick = () => $('tagDialog').close();
+$('tagDialog').addEventListener('cancel', e => { if ($('flashButton').disabled) e.preventDefault(); });
+$('tagForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('tagName').value.trim();
+  if (tags.includes(name) && !confirm(`'${name}' already exists. Write its existing key to this board?`)) return;
+  const problem = await api.make_tag($('port').value, name);
+  if (problem) return say('flashMessage', problem, 'err');
+  $('flashButton').disabled = $('tagClose').disabled = true; $('flashBar').hidden = false;
+  for (;;) {
+    const s = await api.flash_status();
+    $('flashBar').value = s.percent;
+    say('flashMessage', s.message, { failed: 'err', done: 'ok' }[s.state]);
+    if (s.state !== 'working') break;
+    await wait(400);
+  }
+  $('flashButton').disabled = $('tagClose').disabled = false; $('flashBar').hidden = true;
+  tags = (await api.status()).tags; fillTags(tags.includes(name) ? name : null); draw();
+};
+
+// ---- map ----
+function fillTags(select) {
+  const old = select || $('tag').value;
+  $('tag').replaceChildren(...tags.map(t => new Option(t, t)));
+  if (!tags.length) $('tag').add(new Option('No tags yet', ''));
+  if (tags.includes(old)) $('tag').value = old;
+}
+function ago(ts) {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 90) return 'Just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 172800) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' days ago';
+}
+const when = ts => new Date(ts * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+async function refresh() {
+  if (busy || $('mapScreen').hidden) return;
+  busy = $('refresh').disabled = true;
+  say('status', 'Checking with Apple...');
+  const r = await api.update();
+  busy = $('refresh').disabled = false;
+  if (r.sign_in) { await start(); return say('signInMessage', r.sign_in, 'err'); }
+  if ($('mapScreen').hidden) return;
+  await draw();
+  if (r.warning) say('status', r.warning, 'warn');
+  else say('status', 'Updated ' + new Date().toLocaleTimeString([], { timeStyle: 'short' }) + (r.new ? `, ${r.new} new` : ''));
+}
+
+async function draw() {
+  const tag = $('tag').value, days = $('days').value;
+  const points = tag ? await api.points(tag, days) : [];
+  if (tag !== $('tag').value || days !== $('days').value) return;  // changed while loading
+  $('count').textContent = points.length;
+  $('history').replaceChildren(...points.slice(0, 300).map(p => {
+    const li = document.createElement('li'), b = document.createElement('button'), small = document.createElement('small');
+    b.textContent = ago(p.time); small.textContent = `${when(p.time)}, within ${p.accuracy} m`; b.append(small);
+    b.onclick = () => map && map.setView([p.lat, p.lon], 17);
+    li.append(b); return li;
+  }));
+  if (layer) layer.clearLayers();
+  if (!points.length) {
+    $('lastAgo').textContent = tag ? 'No locations' : 'No tags yet';
+    $('lastInfo').textContent = tag ? 'Choose a longer time range, or wait for an iPhone to pass near the tag.' : 'Choose Add tag to set up your first board.';
+    return;
+  }
+  const last = points[0], at = [last.lat, last.lon];
+  $('lastAgo').textContent = ago(last.time);
+  const link = document.createElement('a');
+  link.href = `https://maps.google.com/?q=${last.lat},${last.lon}`; link.target = '_blank'; link.textContent = 'Open in Google Maps';
+  $('lastInfo').replaceChildren(`${when(last.time)}, within ${last.accuracy} m`, document.createElement('br'), link);
+  if (!map) return;
+  L.polyline(points.map(p => [p.lat, p.lon]), { color: '#2563eb', weight: 2, opacity: .5 }).addTo(layer);
+  points.slice(1).forEach(p => L.circleMarker([p.lat, p.lon], { radius: 5, color: '#2563eb', weight: 1, fillOpacity: .5 })
+    .bindPopup(when(p.time)).addTo(layer));
+  L.circle(at, { radius: last.accuracy, color: '#16a34a', weight: 1, fillOpacity: .15 }).addTo(layer);
+  L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#16a34a', fillOpacity: 1 }).bindPopup(when(last.time)).addTo(layer);
+  if (fitted !== tag + days) { map.invalidateSize(); map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 16 }); fitted = tag + days; }
+}
+$('refresh').onclick = refresh;
+$('tag').onchange = $('days').onchange = draw;
+setInterval(refresh, 10 * 60 * 1000);
+
+window.addEventListener('pywebviewready', () => { api = window.pywebview.api; start(); });
+</script>
+</body>
+</html>

@@ -34,3 +34,7 @@ __pycache__/
 # recreated by install-shortcuts.ps1
 *.lnk
 .pio/
+
+# desktop app build output
+app/build/
+app/dist/

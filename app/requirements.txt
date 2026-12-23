@@ -1,0 +1,9 @@
+# Desktop app (Python 3.12). build.ps1 installs these, plus FindMy from macless-haystack.
+requests==2.34.2
+cryptography==51.0.1
+unicorn==2.1.4
+esptool==5.7.0
+pyserial==3.5
+pywebview
+pyinstaller
+pillow
