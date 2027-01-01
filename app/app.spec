@@ -38,3 +38,8 @@ with open(os.path.join(DISTPATH, "FindMyTracker", "worker.exe"), "r+b") as f:
     flags = struct.unpack("<H", f.read(2))[0]
     f.seek(flags_at)
     f.write(struct.pack("<H", flags & ~0x4000))
+
+# pip records the folder FindMy was installed from, which includes the builder's user name.
+import glob
+for path in glob.glob(os.path.join(DISTPATH, "FindMyTracker", "_internal", "*.dist-info", "direct_url.json")):
+    os.remove(path)

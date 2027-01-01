@@ -34,13 +34,15 @@ and see where it is on **your own map page**. Runs on **Windows only**. You don'
 
 One Windows program does everything: sign in, make tags and see the map. No scripts, WSL or Python needed.
 
-1. Run `FindMyTracker-Setup.exe` and open **FindMy Tracker**.
+1. Download [FindMyTracker-Setup.exe](https://github.com/s-k-0-1/esp32-findmy-tracker/releases/latest), run it and open **FindMy Tracker**.
+   If Windows shows a warning (the app is not signed), choose **More info > Run anyway**.
 2. **One-time setup** downloads the CoreADI file from Apple (about 280 MB).
 3. Sign in with an Apple ID and type the code.
 4. Plug in a board and choose **Add tag**.
 
 The map updates when the app opens and every 10 minutes while it is open. Closing the window stops everything.
 Apple keeps reports for about 7 days, so open the app at least once a week to keep a full history.
+Apple ends the login from time to time. The app then asks you to sign in again; your tags and history are kept.
 
 Your data is in `FindMyTracker` in your user folder. **Log out** removes only the Apple login; tags, keys and history
 stay, also when you uninstall. Coming from the scripts? Use **Menu > Import tags from a folder**.
