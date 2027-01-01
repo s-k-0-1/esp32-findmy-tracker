@@ -1,270 +1,156 @@
-# ESP32 Find My Tracker — a DIY AirTag on Windows
+# ESP32 Find My Tracker — a DIY AirTag for Windows
 
-Turn a cheap **ESP32 board** into a tag that shows up through Apple's **Find My** network,
-and see where it is on **your own map page**. Runs on **Windows only**. You don't need a Mac or Docker.
+Turn a cheap **ESP32 board** into a tag on Apple's **Find My** network, and see where it is on a map.
+One Windows app does everything. You don't need a Mac, an iPhone or any commands.
 
-<p align="center"><img src="docs/how-it-works.svg" alt="How it works" width="100%"></p>
+### [⬇️ Download FindMyTracker-Setup.exe](https://github.com/s-k-0-1/esp32-findmy-tracker/releases/latest)
 
-- 🛰️ **Works almost anywhere**: any passing iPhone reports your tag's location, encrypted.
-- 🔒 **Private**: only your PC holds the key that can read the locations.
-- 🗺️ **Your own map page** with history, CSV export and auto-refresh. Phone access is optional and private, through Tailscale.
-- 🔌 **Double-click setup**: *Add New Tag* detects ESP32, ESP32-S3 or ESP32-C3 by itself.
-- 💾 **Location history** is kept forever in a local SQLite file. Apple only keeps 7 days.
+<p align="center"><img src="docs/map-demo.svg" alt="The map in the app, with sample data" width="100%"></p>
 
-> Built on [macless-haystack](https://github.com/dchristl/macless-haystack) and
-> [OpenHaystack](https://github.com/seemoo-lab/openhaystack). This repo adds a Windows-native
-> server (no Docker), a map page, history, one-click tools and support for the original ESP32 and the ESP32-C3.
+- 🔌 **Easy to make a tag**: plug in a board, give it a name, done. The app detects the board type.
+- 🗺️ **Map and history**: see the latest location and everywhere the tag was seen before.
+- 🔒 **Private**: locations are encrypted, and only your PC has the key to read them.
+- 💾 **Your data stays**: logging out, updating or uninstalling never deletes tags or history.
+- ⏹️ **Nothing in the background**: closing the window stops everything.
 
 ---
 
-## Contents
-1. [What you need](#1-what-you-need)
-2. [Setup in 6 steps](#2-setup-in-6-steps)
-3. [Make a tag](#3-make-a-tag-add-new-tag)
-4. [View the map: PC and phone](#4-view-the-map)
-5. [Everyday use](#5-everyday-use)
-6. [Battery](#6-battery)
-7. [Troubleshooting](#7-troubleshooting)
-8. [How it works / files](#8-how-it-works)
-9. [Legal and safety](#9-legal-and-safety)
-
----
-
-## Desktop app (easiest)
-
-One Windows program does everything: sign in, make tags and see the map. No scripts, WSL or Python needed.
-
-1. Download [FindMyTracker-Setup.exe](https://github.com/s-k-0-1/esp32-findmy-tracker/releases/latest), run it and open **FindMy Tracker**.
-   If Windows shows a warning (the app is not signed), choose **More info > Run anyway**.
-2. **One-time setup** downloads the CoreADI file from Apple (about 280 MB).
-3. Sign in with an Apple ID and type the code.
-4. Plug in a board and choose **Add tag**.
-
-The map updates when the app opens and every 10 minutes while it is open. Closing the window stops everything.
-Apple keeps reports for about 7 days, so open the app at least once a week to keep a full history.
-Apple ends the login from time to time. The app then asks you to sign in again; your tags and history are kept.
-
-Your data is in `FindMyTracker` in your user folder. **Log out** removes only the Apple login; tags, keys and history
-stay, also when you uninstall. Coming from the scripts? Use **Menu > Import tags from a folder**.
-
-Build the installer yourself: run `setup.ps1` once, install Inno Setup, then run `.\app\build.ps1`.
-
-The sections below describe the script version, which also offers phone access.
-
----
-
-## 1. What you need
+## What you need
 
 | | |
 |---|---|
-| **PC** | Windows 10/11, x64 |
-| **Software** | [Git](https://git-scm.com/download/win), [Python **3.12**](https://www.python.org/downloads/) (3.15 won't work), WSL Ubuntu (only once, to get Apple's CoreADI file) |
-| **Apple ID** | Any Apple ID with 2-factor authentication. **Use a secondary one**, not your main account. |
-| **Board** | ESP32, ESP32-S3 or ESP32-C3 (see the table below) + a USB data cable |
-| **Optional** | LiPo battery + TP4056 charger module, [Tailscale](https://tailscale.com) for phone access |
+| **PC** | Windows 10 or 11 (64-bit) with internet |
+| **Apple ID** | With two-factor authentication on. **Use a second Apple ID**, not your main one. |
+| **Phone or Apple device** | To receive the 6-digit sign-in code |
+| **Board** | See the table below, plus a USB **data** cable |
+| **Power for the tag** | A power bank, or a LiPo battery with a TP4056 charger module |
 
-| Board | Status |
+| Board | Works? |
 |---|---|
-| ESP32 (original: DevKit, WROOM, WROVER, NodeMCU-32S) | ✅ supported |
-| ESP32-S3 (DevKitC, S3 Pro, S3 Mini, S3 Zero) | ✅ tested |
-| ESP32-C3 (C3 Mini, C3 SuperMini, DevKitM) | 🧪 builds; not yet tested on real hardware |
-| ESP32-S2, ESP32-C6/H2, ESP8266 ("NodeMCU" v2/v3) | ❌ no BLE or not built |
-
-Quick install of the tools (PowerShell):
-```powershell
-winget install Git.Git Python.Python.3.12
-wsl --install -d Ubuntu
-```
+| ESP32-S3 (DevKitC, S3 Pro, S3 Mini) | ✅ Tested |
+| ESP32 (DevKit, WROOM, WROVER, NodeMCU-32S) | 🧪 Supported, less tested |
+| ESP32-C3 (C3 Mini, C3 SuperMini, DevKitM) | 🧪 Supported, less tested |
+| ESP32-S2, ESP8266 (most "NodeMCU" boards) | ❌ No Bluetooth |
+| ESP32-C6, ESP32-H2 | ❌ Not supported |
 
 ---
 
-## 2. Setup in 6 steps
+## Setup
 
-<p align="center"><img src="docs/setup-steps.svg" alt="Setup steps" width="100%"></p>
+<p align="center"><img src="docs/app-setup.svg" alt="Setup in 5 steps" width="100%"></p>
 
-```powershell
-git clone https://github.com/s-k-0-1/esp32-findmy-tracker.git
-cd esp32-findmy-tracker
+1. **Install.** [Download the installer](https://github.com/s-k-0-1/esp32-findmy-tracker/releases/latest) and run it.
+   The app is not signed, so Windows may warn you: choose **More info > Run anyway**.
+2. **One-time setup.** Click **Download**. The app gets one file (CoreADI) from Apple's own server. This is about 280 MB,
+   and only a small part is kept.
+3. **Sign in** with the Apple ID and type the 6-digit code quickly. Your password goes only to Apple and is not saved.
+4. **Add a tag**, as shown below.
+5. **Wait 30–60 minutes** for the first location. An iPhone has to pass near the tag.
+
+### Add a tag
+
+<p align="center"><img src="docs/app-add-tag.svg" alt="Adding a tag" width="100%"></p>
+
+1. Plug the board into USB and click **Add tag**.
+2. Choose the board and type a name, such as `bag`.
+3. Click **Write to board**. Everything that was on the board is erased.
+
+To write a tag again, use its existing name. It keeps the same key and history.
+
+> ⚠️ **Back up your keys.** Copy the `FindMyTracker\keys` folder from your user folder to a USB stick. Without its key,
+> a tag's locations can never be read again. Never share this folder.
+
+---
+
+## Everyday use
+
+| To do this | Do this in the app |
+|---|---|
+| See where a tag is | Open the app. It updates when it opens and every 10 minutes. |
+| Update now | **Refresh** |
+| See older locations | Choose a longer time, up to **All history** |
+| Save the history as a file | **Menu > Export history (CSV)** |
+| Find your keys and data | **Menu > Open data folder** |
+| Use another Apple ID | **Menu > Log out**, then sign in. Tags and history stay. |
+| Bring tags from the script version | **Menu > Import tags from a folder** |
+
+- **Open the app at least once a week.** Apple keeps locations for only about 7 days. The app saves what it
+  fetches forever.
+- **You will need to sign in again now and then**, because Apple ends the login after a while. Nothing is lost.
+
+---
+
+## Battery
+
+The tag sends a short signal about once a minute and sleeps in between, so it uses little power.
+
+```
+LiPo 3.7 V ──► TP4056 B+ / B-
+TP4056 OUT+ ──► board 5V / VIN
+TP4056 OUT- ──► board GND
 ```
 
-**Step 1: install everything.** Double-click **`Setup.bat`**, or run:
+- Small boards (S3 Mini, C3 Mini) last longest. Power lights and USB chips on big boards drain the battery.
+- Use a battery or TP4056 module with a protection circuit, and charge through the module's USB port.
+- Some power banks switch off because the tag uses so little power.
+
+---
+
+## If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| Board is not in the list | Use a USB **data** cable. Install the CH340 or CP210x driver. |
+| S3 Mini or C3 Mini disappears after writing | This is normal. To write it again, hold **BOOT** while plugging it in, then press **RST** when done. |
+| "No answer from the board" | Hold **BOOT** while plugging it in and try again. |
+| No locations | Check the tag has power, press **RST**, and wait near iPhones. Try a longer time range. |
+| The app asks you to sign in again | Normal. Apple ended the login. |
+| "This account has reached a limit" | Sign in to that Apple ID once at icloud.com or on an iPhone, then try again. |
+| "Apple is limiting sign-ins" | Wait a few hours, then try **once**. |
+| The window stays empty (Windows 10) | Install Microsoft's free [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
+
+---
+
+## How it works
+
+<p align="center"><img src="docs/how-it-works.svg" alt="How it works" width="100%"></p>
+
+1. The tag sends out its **public key** over Bluetooth, like an AirTag does.
+2. Any iPhone nearby encrypts its own location with that key and sends it to Apple. Apple can't read it.
+3. The app signs in with your Apple ID and downloads the encrypted locations.
+4. Your PC decrypts them with the tag's **private key** and shows them on the map.
+
+Apple only gives these locations to a Mac, so the app runs Apple's CoreADI library in a small emulator to sign in.
+
+**Your data** is in `FindMyTracker` in your user folder: `keys\`, `history.db`, and `apple\` (your login).
+
+---
+
+## For developers
+
+| Folder | What is in it |
+|---|---|
+| `app/` | The app: window, sign-in, board writing, installer |
+| `firmware/` | Ready-made board firmware (no keys inside) |
+| `patches/` | Small changes to macless-haystack |
+| `docs/` | Diagrams and the [script version guide](docs/scripts.md) |
+
+Build the installer (needs Git, Python 3.12 and [Inno Setup](https://jrsoftware.org/isinfo.php)):
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\app\build.ps1
 ```
-It downloads macless-haystack (pinned version), applies the Windows patch, creates two Python
-environments and makes `C:\mh_data\config.ini` with a random server password. You can run it again safely.
+The result is `app\dist\FindMyTracker-Setup.exe`.
 
-**Step 2: get Apple's CoreADI library** (once). It's Apple's file, so it isn't in this repo. The script
-downloads iTunes 12.8.3 from Apple and pulls the library out inside WSL:
-```bash
-# in Ubuntu (WSL), once:
-sudo apt-get install -y p7zip-full cpio curl
-```
-```powershell
-.\tools\get-coreadi.ps1
-```
-The script checks the file's SHA-256 before it saves it.
+**Want the map on your phone, or history saved in the background?** The app can't do that, but the older
+[script version](docs/scripts.md) can.
 
-**Step 3: sign in to Apple** (once):
-```powershell
-.\login-apple.ps1
-```
-Type your Apple ID, your password and the 6-digit code yourself. When you see `serving at 127.0.0.1:6176`, press
-**Ctrl+C**. The login is saved in `C:\mh_data` and the tracker starts.
-To switch to another Apple ID later: `.\login-apple.ps1 -Reset`.
-
-**Step 4: make a tag.** See the next section.
-
-**Step 5: open the map.** Double-click **`Start Tracker.bat`**, then go to <http://localhost:8780>.
-
-**Step 6 (optional): phone access.** See [View the map](#4-view-the-map).
-
-Extras:
-```powershell
-.\install-shortcuts.ps1      # Desktop icons: Start Tracker, Stop Tracker, Add New Tag
-.\install-autostart.ps1      # start at Windows sign-in + save history every 30 min
-```
+Built on [macless-haystack](https://github.com/dchristl/macless-haystack) and
+[OpenHaystack](https://github.com/seemoo-lab/openhaystack).
 
 ---
 
-## 3. Make a tag (Add New Tag)
-
-<p align="center"><img src="docs/add-tag-demo.svg" alt="Add New Tag wizard" width="100%"></p>
-
-1. Plug the board into USB.
-2. Double-click **`Add New Tag.bat`**.
-3. Pick the COM port, type a name (e.g. `bag`) and confirm with `y`.
-
-The wizard **detects the chip** (ESP32 / S3 / C3), creates a new key pair in `keys\`, then erases
-and flashes the firmware plus the key. The tag appears in the map's list right away. Its first
-location usually comes within **30–60 minutes**, once an iPhone has passed by.
-
-> ⚠️ **Back up the `keys\` folder** (e.g. to a USB stick). If you lose `<name>.keys`, the tag's
-> locations can never be read again. Never share or upload this folder.
-
-Without the wizard:
-```powershell
-.\new-tag.ps1 -Prefix bag                       # create the key (never overwrites an existing one)
-.\flash-tag.ps1 -Port COM7 -Prefix bag -Erase   # detect the chip + flash
-.\flash-tag.ps1 -Port COM7 -DetectOnly          # just show which chip is on COM7
-```
-
-**Re-flashing:** choose an existing name in the wizard; it keeps the same key.
-Boards that use the chip's own USB (S3 Mini, C3 SuperMini) lose their COM port while the tag
-firmware runs. To re-flash: **hold BOOT while plugging in USB**, flash, then press **RST**.
-
-Prebuilt firmware is in `firmware\esp32`, `firmware\esp32s3` and `firmware\esp32c3`. To rebuild it, use
-PlatformIO in `macless-haystack\firmware\ESP32`, for example `pio run -e esp32-c3-devkitm-1`.
-
----
-
-## 4. View the map
-
-<p align="center"><img src="docs/map-demo.svg" alt="Map page" width="100%"></p>
-
-### Option A: on this PC (default)
-Run **Start Tracker**, then open **<http://localhost:8780>**.
-Log in as user **`me`**. The password is created on first start and saved in `web-login.ini`.
-
-The page shows the latest position with its accuracy circle and the history path. You can pick
-24 h / 3 d / 7 d / 30 d / 1 year / all, export to CSV, and it refreshes every 5 minutes.
-The page and server listen **only on 127.0.0.1**, so other devices on your network can't reach them.
-
-### Option B: on your phone, from anywhere (Tailscale, private)
-1. Install [Tailscale](https://tailscale.com/download) on the PC **and** the phone, and sign in to both with the **same account**.
-2. Run:
-   ```powershell
-   .\enable-phone-access.ps1
-   ```
-3. Open the `https://<your-pc>.<tailnet>.ts.net` address it prints, on your phone, with Tailscale connected.
-   The login is the same as on the PC.
-
-Only devices in **your** Tailscale account can open it. It is **not** on the public internet.
-To turn it off: `.\enable-phone-access.ps1 -Off`. The PC must be on with the tracker running.
-
----
-
-## 5. Everyday use
-
-| To do this | Double-click | or run |
-|---|---|---|
-| Start the server and map | `Start Tracker.bat` | `.\start-tracker.ps1` |
-| Stop everything | `Stop Tracker.bat` | `.\stop-tracker.ps1` |
-| Add or re-flash a tag | `Add New Tag.bat` | `.\add-tag.ps1` |
-| Latest location in the terminal | | `.venv\Scripts\python check-location.py` |
-| Is my tag broadcasting? (PC Bluetooth) | | `.venv\Scripts\python ble-scan.py` |
-| Board's serial log | | `.venv\Scripts\python serial-log.py COM5` |
-| Start at sign-in / stop doing that | | `.\install-autostart.ps1` / `-Remove` |
-
-Logs are in `logs\`. History is in `history.db` (SQLite) and grows every time the map refreshes,
-or every 30 minutes with autostart. Apple only keeps reports for about 7 days, so history is the
-only long-term record.
-
----
-
-## 6. Battery
-
-The firmware advertises for about 0.1 s and then deep-sleeps for 60 s, so the average current is very low.
-
-```
-LiPo 3.7 V ──► TP4056 (B+/B-)        TP4056 OUT+ ──► board 3V3 (through a low-dropout regulator)
-                                                    or 5V/VIN pin (simplest; slightly less efficient)
-              TP4056 OUT- ──► GND
-```
-
-- Boards with a power LED or a USB-serial chip use more power in sleep. Bare modules or C3/S3
-  Mini boards last the longest.
-- Charge through the TP4056's USB port. Use a battery with a protection circuit, or a TP4056 board that has DW01 protection.
-
----
-
-## 7. Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `Could not talk to a board on COMx` | Use a **data** USB cable. Hold BOOT while plugging in. Install the CH340/CP210x driver. |
-| No COM port appears | Driver missing (CH340/CP210x), or a native-USB board running tag firmware (hold BOOT). |
-| Map says *no reports yet* | Wait 30–60 min near iPhones. Check that the tag broadcasts with `ble-scan.py`. |
-| `Account limit reached` at Apple sign-in | Sign in to that Apple ID once on an iPhone, a Mac or icloud.com, then `.\login-apple.ps1 -Reset`. |
-| `HTTP 503` at Apple sign-in | Apple is rate-limiting. Wait a few hours and try **once**. |
-| Server down / page shows a warning | `Stop Tracker` then `Start Tracker`. Look in `logs\server.err.log`. |
-| `localhost` very slow | Use `http://127.0.0.1:8780` instead. |
-| ESP-IDF build fails | Use Python 3.12, not 3.15. |
-
----
-
-## 8. How it works
-
-1. The tag broadcasts a fixed **public key** in an Apple Find My Bluetooth advertisement.
-2. Any nearby iPhone encrypts its GPS position with that key and uploads it to Apple. Apple can't read it.
-3. The local **Find My server** (`macless-haystack` endpoint, run natively under Python with
-   Apple's CoreADI emulated through Unicorn) logs in as your Apple ID and fetches the encrypted reports.
-4. `findmy_client.py` decrypts them with your **private key** (ECDH P-224 + AES-GCM).
-5. `tracker_web.py` serves the map page and stores every report in `history.db`.
-
-```
-.
-├── Add New Tag.bat / Start Tracker.bat / Stop Tracker.bat / Setup.bat   double-click tools
-├── setup.ps1                 one-time install (clones + patches macless-haystack)
-├── login-apple.ps1           Apple ID sign-in / -Reset to switch
-├── add-tag.ps1               wizard behind "Add New Tag"
-├── new-tag.ps1               create a key safely (keys\)
-├── flash-tag.ps1             detect ESP32/S3/C3 + flash firmware and key
-├── start-tracker.ps1 / stop-tracker.ps1
-├── enable-phone-access.ps1   Tailscale serve on/off
-├── install-shortcuts.ps1 / install-autostart.ps1
-├── tracker_web.py  web/index.html          map page (127.0.0.1:8780, login)
-├── findmy_client.py  history.py  collect.py  check-location.py
-├── ble-scan.py  serial-log.py              hardware checks
-├── firmware/{esp32,esp32s3,esp32c3}/       prebuilt firmware (no keys inside)
-├── patches/macless-haystack-windows.patch  Windows fix + ESP32-C3 build target
-├── tools/get-coreadi.ps1 (+ helpers)       fetch Apple's CoreADI
-└── requirements.txt
-```
-
----
-
-## 9. Legal and safety
+## Legal and safety
 
 - **Personal use only.** Track your **own** things: bags, bikes, keys, luggage.
   **Never track a person without their consent.** That is illegal in most countries.

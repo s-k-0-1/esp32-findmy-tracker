@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Adding a tag in the app</title>
+  <rect width="900" height="400" rx="14" fill="#0b1220"/>
+  <!-- board on a USB cable -->
+  <path d="M170,262 V330 H300" stroke="#64748b" stroke-width="6" fill="none"/>
+  <rect x="110" y="120" width="120" height="142" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <rect x="132" y="136" width="76" height="58" rx="4" fill="#0f172a"/><text x="170" y="170" fill="#a7f3d0" font-size="14" text-anchor="middle">ESP32</text>
+  <rect x="152" y="246" width="36" height="20" rx="3" fill="#cbd5e1"/>
+  <circle cx="126" cy="230" r="5" fill="#ef4444"/>
+  <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.35;0.79;0.80;1" dur="12s" repeatCount="indefinite"/><circle cx="214" cy="230" r="6" fill="#38bdf8"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="indefinite"/></circle></g>
+  <g opacity="0" fill="none" stroke="#38bdf8" stroke-width="2"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.82;0.83;0.98;0.99;1" dur="12s" repeatCount="indefinite"/>
+    <circle cx="170" cy="165" r="90"><animate attributeName="r" values="70;120" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.6s" repeatCount="indefinite"/></circle></g>
+  <!-- dialog -->
+  <rect x="300" y="36" width="560" height="328" rx="14" fill="#171a21" stroke="#2b313d" stroke-width="2"/>
+  <text x="330" y="78" fill="#e7e9ee" font-size="20" font-weight="600">Add a tag</text>
+  <text x="330" y="102" fill="#98a0b3" font-size="13.5">Plug in an ESP32, ESP32-S3 or ESP32-C3 board.</text>
+  <text x="330" y="136" fill="#98a0b3" font-size="13.5">Board</text>
+  <rect x="330" y="145" width="500" height="36" rx="8" fill="#0f1115" stroke="#2b313d"/>
+  <text x="344" y="168" fill="#e7e9ee" font-size="14" opacity="0">USB-SERIAL CH340 (COM7)<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.06;0.07;0.98;0.99;1" dur="12s" repeatCount="indefinite"/></text>
+  <text x="330" y="208" fill="#98a0b3" font-size="13.5">Name</text>
+  <rect x="330" y="217" width="500" height="36" rx="8" fill="#0f1115" stroke="#2b313d"/>
+  <text x="344" y="240" fill="#e7e9ee" font-size="14" opacity="0">bag<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.14;0.15;0.98;0.99;1" dur="12s" repeatCount="indefinite"/></text>
+  <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.25;0.79;0.80;1" dur="12s" repeatCount="indefinite"/><rect x="330" y="270" width="500" height="8" rx="4" fill="#2b313d"/>
+    <rect x="330" y="270" width="0" height="8" rx="4" fill="#3b82f6"><animate attributeName="width" values="0;0;500;500" keyTimes="0;0.44;0.78;1" dur="12s" repeatCount="indefinite"/></rect></g>
+  <g font-size="14" fill="#98a0b3">
+    <text x="330" y="304" opacity="0">Looking at the board...<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.25;0.33;0.34;1" dur="12s" repeatCount="indefinite"/></text>
+    <text x="330" y="304" opacity="0">Found ESP32-S3. Erasing...<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.35;0.43;0.44;1" dur="12s" repeatCount="indefinite"/></text>
+    <text x="330" y="304" opacity="0">Found ESP32-S3. Writing...<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.45;0.79;0.80;1" dur="12s" repeatCount="indefinite"/></text>
+    <text x="330" y="304" opacity="0" fill="#22c55e">'bag' is ready.<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.80;0.81;0.98;0.99;1" dur="12s" repeatCount="indefinite"/></text>
+  </g>
+  <rect x="700" y="318" width="130" height="32" rx="8" fill="#2563eb"><animate attributeName="fill" values="#2563eb;#2563eb;#60a5fa;#2563eb;#2563eb" keyTimes="0;0.21;0.22;0.24;1" dur="12s" repeatCount="indefinite"/></rect>
+  <text x="765" y="339" fill="#fff" font-size="14" font-weight="600" text-anchor="middle">Write to board</text>
+</svg>
